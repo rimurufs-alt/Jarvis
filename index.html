@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS 001</title>
+<style>
+:root{--cyan:#52eaff;--blue:#168bff;--bg:#050b16;--muted:#8ba9c5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 35%,#102c4a 0,#071323 38%,#030710 78%);color:#dffaff;font-family:Arial,sans-serif;display:flex;justify-content:center}
+main{width:min(100%,520px);padding:24px 20px 36px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35ffae;box-shadow:0 0 10px #35ffae;margin-right:7px}
+h1{font-size:28px;letter-spacing:8px;margin:36px 0 4px;color:#e7fbff;text-shadow:0 0 18px #38cfff}
+.sub{font-size:10px;letter-spacing:4px;color:#72b6d7}
+.core-wrap{height:300px;display:grid;place-items:center;position:relative;margin:22px 0}
+.core{width:190px;height:190px;border-radius:50%;border:1px solid #3bdcff;box-shadow:0 0 18px #0e9fff,inset 0 0 25px #087cba;display:grid;place-items:center;position:relative;animation:pulse 3s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;border:1px solid #168bff}
+.core:before{inset:-17px;border-top-color:transparent;border-bottom-color:transparent;animation:spin 9s linear infinite}
+.core:after{inset:-31px;border-left-color:transparent;border-right-color:transparent;animation:spin 13s linear infinite reverse}
+.inner{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,#b8fbff 0,#38cfff 10%,#0874bd 38%,#061a35 72%);box-shadow:0 0 35px #1dbdff,0 0 70px #087bdb}
+.ring{position:absolute;width:260px;height:260px;border-radius:50%;border:1px dashed #2477a3;opacity:.55;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{filter:brightness(1.35)}}
+.status{font-size:12px;letter-spacing:3px;color:var(--cyan);min-height:18px}
+button{border:1px solid #3bdcff;background:linear-gradient(135deg,#0b3151,#071426);color:#dffaff;border-radius:30px;padding:15px 24px;font-size:13px;letter-spacing:2px;box-shadow:0 0 18px #087cba;cursor:pointer}
+button:active{transform:scale(.97)}
+.mic{width:78px;height:78px;border-radius:50%;font-size:26px;padding:0;margin:18px}
+.panel{margin-top:20px;border:1px solid #16466b;background:#071323bb;border-radius:14px;padding:16px;text-align:left}
+.panel-title{font-size:10px;letter-spacing:2px;color:#6fb9dc;margin-bottom:10px}
+#transcript{font-size:14px;line-height:1.5;min-height:42px;color:#d7efff}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.controls button{font-size:10px;padding:11px 15px}
+.foot{margin-top:25px;font-size:9px;letter-spacing:2px;color:#52748e}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>JARVIS SYSTEMS</span><span><i class="dot"></i>PROTOTYPE ONLINE</span></div>
+ <h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+ <div class="core-wrap"><div class="ring"></div><div class="core"><div class="inner"></div></div></div>
+ <div class="status" id="status">SYSTEM STANDBY</div>
+ <button class="mic" id="mic" aria-label="Start voice input">🎙</button>
+ <div style="font-size:10px;color:#86aeca;letter-spacing:2px">TAP TO SPEAK</div>
+ <div class="panel"><div class="panel-title">VOICE INPUT / SYSTEM RESPONSE</div><div id="transcript">Good evening. JARVIS prototype is ready for testing.</div></div>
+ <div class="controls"><button id="greet">TEST VOICE</button><button id="clear">CLEAR LOG</button></div>
+ <div class="foot">JARVIS 001 • MOBILE PROTOTYPE • BUILD 0.1</div>
+</main>
+<script>
+const statusEl=document.getElementById('status'), transcript=document.getElementById('transcript');
+function speak(text){
+ if(!('speechSynthesis' in window)){transcript.textContent='Speech output is not supported in this browser.';return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.88;u.pitch=.78;
+ const voices=speechSynthesis.getVoices();
+ const preferred=voices.find(v=>/en-US/i.test(v.lang)&&/male|david|mark|guy|aaron/i.test(v.name));
+ if(preferred)u.voice=preferred;
+ speechSynthesis.speak(u);statusEl.textContent='JARVIS SPEAKING';
+ u.onend=()=>statusEl.textContent='SYSTEM STANDBY';
+}
+document.getElementById('greet').onclick=()=>speak('Good evening. JARVIS systems are online. How may I assist you?');
+document.getElementById('clear').onclick=()=>transcript.textContent='Log cleared. Ready for your next command.';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=()=>{
+ if(!SR){statusEl.textContent='VOICE INPUT NOT AVAILABLE';transcript.textContent='Speech recognition is unavailable here. Try an updated Chrome browser.';return}
+ const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
+ statusEl.textContent='LISTENING — SPEAK NOW';
+ r.onresult=e=>{
+  const words=e.results[0][0].transcript;transcript.textContent='You: '+words;
+  const q=words.toLowerCase();let answer='I heard you. My AI brain is not connected yet. That is our next build stage.';
+  if(q.includes('hello')||q.includes('hi'))answer='Hello. JARVIS is online and ready.';
+  else if(q.includes('your name'))answer='I am JARVIS, your personal AI assistant prototype.';
+  else if(q.includes('time'))answer='The time on your device is '+new Date().toLocaleTimeString()+'.';
+  else if(q.includes('date'))answer='Today is '+new Date().toLocaleDateString()+'.';
+  transcript.textContent+='\\nJARVIS: '+answer;speak(answer);
+ };
+ r.onerror=e=>{statusEl.textContent='VOICE INPUT ERROR';transcript.textContent='Microphone or speech service issue: '+e.error+'. Check microphone permission and internet connection.'};
+ r.onend=()=>{if(statusEl.textContent.startsWith('LISTENING'))statusEl.textContent='SYSTEM STANDBY'};
+ try{r.start()}catch(e){statusEl.textContent='PLEASE TRY AGAIN'}
+};
+</script>
+</body>
+</html>
