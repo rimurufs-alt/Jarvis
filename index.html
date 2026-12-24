@@ -321,7 +321,7 @@ return 'Google search open kar raha hoon for '+term+'.';
 return 'I heard you: '+raw+'. Abhi main local command mode mein hoon. Real AI intelligence future upgrade mein connect karenge.';
 }
 
-function send(text){
+async function send(text){
 
 const v=(text??input.value).trim();
 if(!v)return;
@@ -329,7 +329,29 @@ if(!v)return;
 addMessage('You',v);
 input.value='';
 
-const answer=respond(v);
+let answer=respond(v);
+
+if(answer.startsWith('I heard you:')){
+  try {
+    const res=await fetch(
+      'https://jarvis-ai-backened.fs171534.workers.dev/api/chat',
+      {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:v})
+      }
+    );
+
+    const data=await res.json();
+
+    if(!res.ok) throw new Error(data.error || 'AI connection failed');
+
+    answer=data.reply;
+
+  } catch(error) {
+    answer='JARVIS AI connection error: '+error.message;
+  }
+}
 addMessage('JARVIS',answer);
 say(answer);
 }
